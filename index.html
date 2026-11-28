@@ -247,6 +247,9 @@ document.getElementById('sairPerfil').addEventListener('click', async () => {
     alert('Não foi possível sair da conta.');
     return;
   }
+  document.getElementById('perfil').style.display = 'none';
+  document.querySelector('main').style.display = 'block';
+});
 document.getElementById('salvarPerfil').addEventListener('click', async () => {
   const nome = document.getElementById('nomeUsuario').value.trim();
   const mensagemPerfil = document.getElementById('mensagemPerfil');
