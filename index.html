@@ -232,6 +232,17 @@ supabase.auth.onAuthStateChange(() => {
 });
 
 atualizarUsuario();
+document.getElementById('sairPerfil').addEventListener('click', async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if(error){
+    alert('Não foi possível sair da conta.');
+    return;
+  }
+
+  document.getElementById('perfil').style.display = 'none';
+  document.querySelector('main').style.display = 'block';
+});
 </script>
 
 <script>
