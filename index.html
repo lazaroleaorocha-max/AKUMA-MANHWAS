@@ -161,6 +161,14 @@ botaoConta.addEventListener('click', async () => {
 
   if(session){
     document.getElementById('emailPerfil').textContent = session.user.email || 'Não informado';
+const { data: perfil } = await supabase
+  .from('perfis')
+  .select('nome_usuario')
+  .eq('id', session.user.id)
+  .maybeSingle();
+
+document.getElementById('nomeUsuario').value =
+  perfil?.nome_usuario || '';
     document.querySelector('main').style.display = 'none';
     document.getElementById('perfil').style.display = 'block';
   }else{
@@ -239,6 +247,38 @@ document.getElementById('sairPerfil').addEventListener('click', async () => {
     alert('Não foi possível sair da conta.');
     return;
   }
+document.getElementById('salvarPerfil').addEventListener('click', async () => {
+  const nome = document.getElementById('nomeUsuario').value.trim();
+  const mensagemPerfil = document.getElementById('mensagemPerfil');
+
+  if(nome.length < 3){
+    mensagemPerfil.textContent = 'O nome precisa ter pelo menos 3 caracteres.';
+    return;
+  }
+
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if(!session){
+    mensagemPerfil.textContent = 'Entre na sua conta primeiro.';
+    return;
+  }
+
+  const { error } = await supabase
+    .from('perfis')
+    .upsert({
+      id: session.user.id,
+      nome_usuario: nome
+    });
+
+  if(error){
+    mensagemPerfil.textContent = error.code === '23505'
+      ? 'Esse nome de usuário já está em uso.'
+      : 'Erro ao salvar: ' + error.message;
+    return;
+  }
+
+  mensagemPerfil.textContent = 'Nome de usuário salvo com sucesso!';
+});
 
   document.getElementById('perfil').style.display = 'none';
   document.querySelector('main').style.display = 'block';
@@ -268,6 +308,22 @@ function buscar(){
   <h2 style="color:#d5a0ff">Minha conta</h2>
   <p>Bem-vindo à AKUMA MANHWAS!</p>
   <p><strong>E-mail:</strong> <span id="emailPerfil">Carregando...</span></p>
+<div style="margin-top:20px">
+  <label for="nomeUsuario">Nome de usuário:</label>
+  <input
+    id="nomeUsuario"
+    type="text"
+    placeholder="Escolha seu nome de usuário"
+    maxlength="20"
+    style="width:100%;padding:12px;border-radius:8px;border:0;margin-top:10px"
+  >
+
+  <button id="salvarPerfil" style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">
+    Salvar nome
+  </button>
+
+  <p id="mensagemPerfil"></p>
+</div>
   <button onclick="mostrarBiblioteca()" style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">Voltar à biblioteca</button>
 <button id="sairPerfil" style="padding:12px;background:#8b315d;color:white;border:0;border-radius:8px">
   Sair da conta
