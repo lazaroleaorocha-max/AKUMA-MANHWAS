@@ -5,12 +5,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AKUMA MANHWAS</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#100b18;color:#fff;font-family:Arial,sans-serif}
-header{background:#1b1226;padding:20px;border-bottom:1px solid #49305e;display:flex;justify-content:space-between;align-items:center}
+header{background:#1b1226;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #49305e}
 .logo{font-size:21px;font-weight:bold;color:#d5a0ff}
-nav a{color:#ddd;text-decoration:none;margin-left:12px;font-size:13px}
+nav{display:flex;align-items:center;gap:12px}
+nav a{color:#ddd;text-decoration:none;font-size:13px}
+button{cursor:pointer}
+.auth-button{background:#a45bd1;color:white;border:0;padding:10px 15px;border-radius:8px;font-weight:bold}
 main{max-width:1000px;margin:auto;padding:22px}
 .hero{padding:35px 22px;border-radius:18px;background:linear-gradient(130deg,#63368a,#21132f,#100b18);margin-bottom:30px}
 .hero h1{font-size:34px;margin:10px 0}
@@ -29,14 +33,31 @@ h2{margin-top:30px}
 .info p{font-size:12px;color:#c5b3d2}
 .tag{color:#d7a5ff;font-size:11px}
 footer{text-align:center;padding:30px;color:#aa94bb;font-size:12px}
+
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal.aberto{display:flex}
+.modal-content{background:#21152d;border:1px solid #68458a;border-radius:16px;padding:22px;width:100%;max-width:390px}
+.modal-content h2{margin-top:0;color:#d5a0ff}
+.modal-content input{margin:8px 0;background:#f4eef8;color:#21152d}
+.modal-content button{width:100%;padding:13px;border:0;border-radius:8px;margin-top:10px;background:#9b55c5;color:white;font-weight:bold}
+.modal-content .secundario{background:#392649}
+#mensagem{font-size:13px;color:#e0cfe9;line-height:1.5}
+.fechar{float:right;background:transparent!important;width:auto!important;padding:0!important;font-size:22px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.cover{height:230px}}
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">AKUMA MANHWAS</div>
-<nav><a href="#inicio">Início</a><a href="#biblioteca">Biblioteca</a></nav>
+<nav>
+<a href="#inicio">Início</a>
+<a href="#biblioteca">Biblioteca</a>
+<button class="auth-button" id="botaoConta">Entrar</button>
+</nav>
 </header>
+
 <main id="inicio">
 <section class="hero">
 <p>SEU UNIVERSO DE HISTÓRIAS</p>
@@ -44,6 +65,7 @@ footer{text-align:center;padding:30px;color:#aa94bb;font-size:12px}
 <p>Descubra histórias, explore categorias e acompanhe suas obras favoritas.</p>
 <input id="busca" placeholder="Pesquisar manhwas..." oninput="buscar()">
 </section>
+
 <h2>Explore os gêneros</h2>
 <div class="filters">
 <button onclick="genero('Todos')">Todos</button>
@@ -52,6 +74,7 @@ footer{text-align:center;padding:30px;color:#aa94bb;font-size:12px}
 <button onclick="genero('Fantasia')">Fantasia</button>
 <button onclick="genero('Ação')">Ação</button>
 </div>
+
 <section id="biblioteca">
 <h2>Biblioteca em destaque</h2>
 <div class="grid" id="obras">
@@ -73,21 +96,163 @@ footer{text-align:center;padding:30px;color:#aa94bb;font-size:12px}
 </div>
 </div>
 </section>
+
 <h2>Últimos lançamentos</h2>
 <p style="color:#bba9ca">As novidades aparecerão aqui!</p>
 </main>
+
 <footer>AKUMA MANHWAS © 2026<br>Um universo de histórias.</footer>
-<script>
-let filtro="Todos";
-function genero(g){filtro=g;buscar()}
-function buscar(){
-let q=document.getElementById("busca").value.toLowerCase();
-document.querySelectorAll(".card").forEach(c=>{
-let nome=c.innerText.toLowerCase();
-let okGenero=filtro==="Todos"||c.dataset.genero===filtro;
-c.style.display=nome.includes(q)&&okGenero?"":"none";
+
+<div class="modal" id="modalConta">
+<div class="modal-content">
+<button class="fechar" id="fecharModal" aria-label="Fechar">×</button>
+<h2 id="tituloModal">Entrar na conta</h2>
+<p id="descricaoModal">Acesse sua conta AKUMA MANHWAS.</p>
+
+<form id="formConta">
+<input id="email" type="email" placeholder="Seu e-mail" required>
+<input id="senha" type="password" placeholder="Sua senha (mínimo 6 caracteres)" minlength="6" required>
+<button type="submit" id="enviarConta">Entrar</button>
+</form>
+
+<button class="secundario" id="trocarModo">Não tem conta? Criar conta</button>
+<p id="mensagem" role="status"></p>
+</div>
+</div>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// PREENCHA COM OS DADOS DO SEU PROJETO SUPABASE
+const SUPABASE_URL = 'COLE_AQUI_A_URL_DO_PROJETO';
+const SUPABASE_KEY = 'COLE_AQUI_A_CHAVE_PUBLICA';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let modoCadastro = false;
+const modal = document.getElementById('modalConta');
+const botaoConta = document.getElementById('botaoConta');
+const mensagem = document.getElementById('mensagem');
+
+function mostrarMensagem(texto){
+  mensagem.textContent = texto;
+}
+
+function atualizarModal(){
+  document.getElementById('tituloModal').textContent =
+    modoCadastro ? 'Criar minha conta' : 'Entrar na conta';
+
+  document.getElementById('descricaoModal').textContent =
+    modoCadastro ? 'Cadastre-se gratuitamente no AKUMA MANHWAS.' :
+    'Acesse sua conta AKUMA MANHWAS.';
+
+  document.getElementById('enviarConta').textContent =
+    modoCadastro ? 'Criar conta' : 'Entrar';
+
+  document.getElementById('trocarModo').textContent =
+    modoCadastro ? 'Já tenho uma conta' : 'Não tem conta? Criar conta';
+
+  mostrarMensagem('');
+}
+
+botaoConta.addEventListener('click', async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if(session){
+    const sair = confirm('Deseja sair da sua conta?');
+    if(sair){
+      await supabase.auth.signOut();
+    }
+  }else{
+    modoCadastro = false;
+    atualizarModal();
+    modal.classList.add('aberto');
+  }
 });
+
+document.getElementById('fecharModal').addEventListener('click', () => {
+  modal.classList.remove('aberto');
+});
+
+document.getElementById('trocarModo').addEventListener('click', () => {
+  modoCadastro = !modoCadastro;
+  atualizarModal();
+});
+
+document.getElementById('formConta').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+
+  const enviar = document.getElementById('enviarConta');
+  enviar.disabled = true;
+  mostrarMensagem('Aguarde...');
+
+  try {
+    if(modoCadastro){
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password: senha
+      });
+
+      if(error) throw error;
+
+      if(data.session){
+        mostrarMensagem('Conta criada! Você já está conectado.');
+      }else{
+        mostrarMensagem('Cadastro iniciado! Confira seu e-mail para confirmar a conta.');
+      }
+    }else{
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password: senha
+      });
+
+      if(error) throw error;
+
+      mostrarMensagem('Login realizado com sucesso!');
+      modal.classList.remove('aberto');
+    }
+  }catch(error){
+    mostrarMensagem('Não foi possível concluir: ' + error.message);
+  }finally{
+    enviar.disabled = false;
+  }
+});
+
+async function atualizarUsuario(){
+  const { data: { session } } = await supabase.auth.getSession();
+
+  botaoConta.textContent = session ? 'Minha conta / Sair' : 'Entrar';
+}
+
+supabase.auth.onAuthStateChange(() => {
+  atualizarUsuario();
+});
+
+atualizarUsuario();
+</script>
+
+<script>
+let filtro = "Todos";
+
+function genero(g){
+  filtro = g;
+  buscar();
+}
+
+function buscar(){
+  let q = document.getElementById("busca").value.toLowerCase();
+
+  document.querySelectorAll(".card").forEach(c => {
+    let nome = c.innerText.toLowerCase();
+    let okGenero = filtro === "Todos" || c.dataset.genero === filtro;
+    c.style.display = nome.includes(q) && okGenero ? "" : "none";
+  });
 }
 </script>
+
 </body>
 </html>
