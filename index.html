@@ -381,8 +381,12 @@ window.abrirPerfilPublico = async function(id){
   }
 
   document.querySelector('main').style.display = 'none';
-  document.getElementById('perfil').style.display = 'none';
-  document.getElementById('perfilPublico').style.display = 'block';
+document.getElementById('perfil').style.display = 'none';
+
+document.getElementById('paginaObra')?.style.setProperty('display', 'none');
+document.getElementById('painelAdmin')?.style.setProperty('display', 'none');
+
+document.getElementById('perfilPublico').style.display = 'block';
 };
   
 function escaparHTML(texto){
