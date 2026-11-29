@@ -1377,84 +1377,135 @@ function buscar(){
 }
 </script>
 
-<section id="perfil" style="display:none;max-width:600px;margin:30px auto;padding:22px;background:#21152d;border:1px solid #68458a;border-radius:16px">
-<div style="text-align:center;background:#1b1226;border-radius:16px;overflow:hidden">
 
-  <div style="height:190px;background:#392649;position:relative">
-    <img
-      id="bannerPerfilAtual"
-      src=""
-      alt="Banner do perfil"
-      style="width:100%;height:100%;object-fit:cover;display:none"
-    >
+<section id="perfil" style="display:none;width:100%;max-width:850px;margin:25px auto;padding:12px;color:white">
+
+  <div style="background:#21152d;border:1px solid #68458a;border-radius:18px;overflow:hidden">
+
+    <!-- BANNER -->
+    <div style="height:190px;background:#392649">
+      <img id="bannerPerfilAtual" src="" alt="Banner do perfil"
+        style="width:100%;height:100%;object-fit:cover;display:none">
+    </div>
+
+    <!-- CABEÇALHO DO PERFIL -->
+    <div style="padding:0 22px 20px">
+
+      <img id="fotoPerfilAtual" src="" alt="Foto de perfil"
+        style="width:105px;height:105px;border-radius:50%;object-fit:cover;background:#392649;border:4px solid #21152d;margin-top:-48px;position:relative">
+
+      <h2 style="color:#e0b5ff;margin:10px 0">Meu perfil</h2>
+
+      <p style="color:#c9b5d8">
+        Bem-vindo ao seu espaço na AKUMA MANHWAS!
+      </p>
+
+    </div>
+
+    <!-- ABAS -->
+    <div style="display:flex;gap:8px;padding:0 12px 15px;overflow-x:auto">
+
+      <button onclick="abrirAbaPerfil('visaoGeralPerfil')">Visão geral</button>
+
+      <button onclick="abrirAbaPerfil('historicoPerfil')">Histórico</button>
+
+      <button onclick="abrirAbaPerfil('favoritosPerfil')">Favoritos</button>
+
+      <button onclick="abrirAbaPerfil('comentariosPerfil')">Comentários</button>
+
+    </div>
+
+    <!-- VISÃO GERAL -->
+    <div id="visaoGeralPerfil" style="padding:20px">
+
+      <h3 style="color:#d5a0ff">Editar meu perfil</h3>
+
+      <div style="margin:20px 0">
+        <label for="arquivoBannerPerfil">Alterar banner do perfil</label>
+        <input id="arquivoBannerPerfil" type="file" accept="image/*"
+          style="display:block;margin:15px 0">
+      </div>
+
+      <label for="arquivoFotoPerfil">Alterar foto de perfil</label>
+      <input id="arquivoFotoPerfil" type="file" accept="image/*"
+        style="display:block;margin:15px 0">
+
+      <p><strong>E-mail:</strong> <span id="emailPerfil">Carregando...</span></p>
+
+      <label for="nomeUsuario">Nome de usuário:</label>
+      <input id="nomeUsuario" type="text" maxlength="20"
+        placeholder="Seu nome de usuário"
+        style="width:100%;padding:12px;margin:10px 0;border-radius:8px">
+
+      <label for="biografiaUsuario">Biografia:</label>
+      <textarea id="biografiaUsuario" maxlength="250"
+        placeholder="Conte um pouquinho sobre você..."
+        style="width:100%;padding:12px;margin:10px 0;border-radius:8px"></textarea>
+
+      <button id="salvarPerfil"
+        style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">
+        Salvar perfil
+      </button>
+
+      <p id="mensagemPerfil"></p>
+
+      <button id="sairPerfil"
+        style="padding:12px;background:#8b315d;color:white;border:0;border-radius:8px">
+        Sair da conta
+      </button>
+
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="historicoPerfil" style="display:none;padding:20px">
+      <h3 style="color:#d5a0ff">Meu histórico de leitura</h3>
+      <div id="listaHistoricoPerfil">
+        <p>Suas leituras aparecerão aqui.</p>
+      </div>
+    </div>
+
+    <!-- FAVORITOS -->
+    <div id="favoritosPerfil" style="display:none;padding:20px">
+      <h3 style="color:#d5a0ff">Minhas obras favoritas</h3>
+      <div id="listaFavoritosPerfil">
+        <p>Suas obras favoritas aparecerão aqui.</p>
+      </div>
+    </div>
+
+    <!-- COMENTÁRIOS -->
+    <div id="comentariosPerfil" style="display:none;padding:20px">
+      <h3 style="color:#d5a0ff">Meus comentários</h3>
+      <div id="listaMeusComentarios">
+        <p>Seus comentários aparecerão aqui.</p>
+      </div>
+    </div>
+
+    <div style="padding:15px;text-align:center">
+      <button onclick="mostrarBiblioteca()"
+        style="padding:12px;background:#68458a;color:white;border:0;border-radius:8px">
+        Voltar à biblioteca
+      </button>
+    </div>
+
   </div>
-
-  <div style="padding:0 25px 25px">
-    <img
-      id="fotoPerfilAtual"
-    src=""
-    alt="Foto de perfil"
-    style="width:110px;height:110px;border-radius:50%;object-fit:cover;background:#392649;border:3px solid #b66be0"
-  >
-
-  <h2 style="color:#d5a0ff">Meu perfil</h2>
-
-  
-  <div style="margin:20px 0">
-  <label for="arquivoBannerPerfil">Alterar banner do perfil</label>
-  <input
-    id="arquivoBannerPerfil"
-    type="file"
-    accept="image/*"
-    style="display:block;margin:15px auto"
-  >
-  </div>
-  <label for="arquivoFotoPerfil">Alterar foto de perfil</label>
-  <input
-    id="arquivoFotoPerfil"
-    type="file"
-    accept="image/*"
-    style="display:block;margin:15px auto"
-  >
-
-  <p><strong>E-mail:</strong> <span id="emailPerfil">Carregando...</span></p>
-
-  <label for="nomeUsuario">Nome de usuário:</label>
-  <input
-    id="nomeUsuario"
-    type="text"
-    maxlength="20"
-    placeholder="Seu nome de usuário"
-    style="width:100%;padding:12px;margin:10px 0;border-radius:8px"
-  >
-
-  <label for="biografiaUsuario">Biografia:</label>
-  <textarea
-    id="biografiaUsuario"
-    maxlength="250"
-    placeholder="Conte um pouquinho sobre você..."
-    style="width:100%;padding:12px;margin:10px 0;border-radius:8px"
-  ></textarea>
-
-  <button id="salvarPerfil"
-    style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">
-    Salvar perfil
-  </button>
-
-  <p id="mensagemPerfil"></p>
-
-  <button onclick="mostrarBiblioteca()"
-    style="padding:12px;background:#68458a;color:white;border:0;border-radius:8px">
-    Voltar à biblioteca
-  </button>
-
-  <button id="sairPerfil"
-    style="padding:12px;background:#8b315d;color:white;border:0;border-radius:8px">
-    Sair da conta
-  </button>
-
-</div>
 </section>
+
+<script>
+function abrirAbaPerfil(aba) {
+  const abas = [
+    'visaoGeralPerfil',
+    'historicoPerfil',
+    'favoritosPerfil',
+    'comentariosPerfil'
+  ];
+
+  abas.forEach(id => {
+    document.getElementById(id).style.display =
+      id === aba ? 'block' : 'none';
+  });
+}
+      </script>
+  
 
 <section id="perfilPublico" style="display:none;width:100%;max-width:850px;margin:25px auto;padding:0 12px 30px">
 
