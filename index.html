@@ -474,6 +474,83 @@ window.abrirCapitulo = abrirCapitulo;
     `;
   });
 };
+  window.novaObraAdmin = function(){
+  const conteudo = document.getElementById('conteudoAdmin');
+
+  conteudo.innerHTML = `
+    <h2>Adicionar nova obra</h2>
+
+    <label>Título</label>
+    <input id="novaTitulo" type="text" placeholder="Nome da obra">
+
+    <label>Autor</label>
+    <input id="novaAutor" type="text" placeholder="Nome do autor">
+
+    <label>Artista</label>
+    <input id="novaArtista" type="text" placeholder="Nome do artista">
+
+    <label>Gêneros (separados por vírgula)</label>
+    <input id="novaGeneros" type="text" placeholder="Drama, Ação">
+
+    <label>Status</label>
+    <input id="novaStatus" type="text" placeholder="Em andamento">
+
+    <label>Ano</label>
+    <input id="novaAno" type="number" placeholder="2026">
+
+    <label>Tipo</label>
+    <input id="novaTipo" type="text" placeholder="Manhwa">
+
+    <label>Classificação</label>
+    <input id="novaClassificacao" type="text" placeholder="Classificação indicativa">
+
+    <label>Sinopse</label>
+    <textarea id="novaSinopse" placeholder="Sinopse da obra"></textarea>
+
+    <label>Capa</label>
+    <input id="novaCapa" type="file" accept="image/*">
+
+    <button onclick="salvarNovaObra()">Salvar obra</button>
+    <button onclick="mostrarBibliotecaAdmin()">Cancelar</button>
+  `;
+};
+  window.salvarNovaObra = async function(){
+  const titulo = document.getElementById('novaTitulo').value.trim();
+
+  if(!titulo){
+    alert('Digite o título da obra.');
+    return;
+  }
+
+  const obra = {
+    titulo,
+    autor: document.getElementById('novaAutor').value.trim(),
+    artista: document.getElementById('novaArtista').value.trim(),
+    generos: document.getElementById('novaGeneros').value
+      .split(',')
+      .map(g => g.trim())
+      .filter(Boolean),
+    status: document.getElementById('novaStatus').value.trim(),
+    ano: Number(document.getElementById('novaAno').value) || null,
+    tipo: document.getElementById('novaTipo').value.trim(),
+    classificacao: document.getElementById('novaClassificacao').value.trim(),
+    sinopse: document.getElementById('novaSinopse').value.trim(),
+    publicado: true
+  };
+
+  const { error } = await supabase
+    .from('obras')
+    .insert(obra);
+
+  if(error){
+    console.error(error);
+    alert('Erro ao salvar a obra: ' + error.message);
+    return;
+  }
+
+  alert('Obra cadastrada com sucesso!');
+  mostrarBibliotecaAdmin();
+};
  
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
