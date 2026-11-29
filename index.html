@@ -1524,17 +1524,17 @@ function abrirAbaPerfil(aba) {
     return;
   }
 
-  const { data, error } = await supabase
-    .from('historico_leitura')
-    .select(`
-      obra_id,
-      capitulo_id,
-      atualizado_em,
-      obras(titulo, capa_path),
-      capitulos(numero, titulo)
-    `)
-    .eq('usuario_id', session.user.id)
-    .order('atualizado_em', { ascending: false });
+const { data, error } = await supabase
+  .from('historico_leitura')
+  .select(`
+    obra_id,
+    capitulo_id,
+    atualizado_em,
+    obras!historico_leitura_obra_id_fkey(titulo, capa_path),
+    capitulos!historico_leitura_capitulo_id_fkey(numero, titulo)
+  `)
+  .eq('usuario_id', session.user.id)
+  .order('atualizado_em', { ascending: false });
 
   if (error) {
     console.error('Erro no histórico:', error);
