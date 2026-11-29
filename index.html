@@ -381,7 +381,7 @@ window.abrirObra = abrirObra;
   document.getElementById('listaCapitulos').innerHTML =
     paginas && paginas.length > 0
       ? paginas.map(pagina => `
-          <img src="${pagina.imagem}"
+          <img src="${pagina.imagem_path}"
             alt="Página ${pagina.numero}"
             style="display:block;width:100%;max-width:700px;margin:0 auto 8px">
         `).join('')
