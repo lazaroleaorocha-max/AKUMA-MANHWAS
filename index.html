@@ -572,7 +572,7 @@ carregarObras();
       </div>
     </div>
   `;
-      carregarComentarios(data.id);
+      window.carregarComentarios(data.id);
 
       const { data: capitulos, error: erroCapitulos } = await supabase
     .from('capitulos')
