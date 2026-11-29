@@ -466,10 +466,20 @@ window.abrirCapitulo = abrirCapitulo;
 
   data.forEach(obra => {
     conteudo.innerHTML += `
-      <div style="background:#241632;padding:15px;margin:12px 0;border-radius:12px">
-        <h3>${obra.titulo}</h3>
-        <p>${obra.status || 'Status não informado'}</p>
-        <button onclick="editarObraAdmin('${obra.id}')">Editar obra</button>
+      <div style="background:#241632;padding:15px;margin:12px 0;border-radius:12px;display:flex;gap:15px;align-items:center">
+
+        <img
+          src="${obra.capa_path || ''}"
+          alt="Capa de ${obra.titulo}"
+          style="width:85px;height:120px;object-fit:cover;border-radius:8px;background:#392649"
+        >
+
+        <div>
+          <h3>${obra.titulo}</h3>
+          <p>${obra.status || 'Status não informado'}</p>
+          <button onclick="editarObraAdmin('${obra.id}')">Editar obra</button>
+        </div>
+
       </div>
     `;
   });
