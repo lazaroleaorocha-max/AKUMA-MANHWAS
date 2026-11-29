@@ -160,6 +160,8 @@ style="display:none;background:#7b35a5;color:white;padding:12px 18px;border:0;bo
   <button onclick="novaObraAdmin()">Adicionar nova obra</button>
 
   <button onclick="adicionarPaginasAdmin()">Adicionar páginas</button>
+
+  <button onclick="gerenciarCapitulosAdmin()">Gerenciar capítulos</button>
  
     <div id="conteudoAdmin"></div>
 
@@ -767,6 +769,77 @@ window.mostrarBibliotecaAdmin = async function(){
       </div>
     `;
   });
+};
+  window.gerenciarCapitulosAdmin = async function(){
+  const conteudo = document.getElementById('conteudoAdmin');
+
+  const { data: obras, error } = await supabase
+    .from('obras')
+    .select('id, titulo')
+    .order('titulo');
+
+  if(error){
+    alert('Erro ao carregar obras: ' + error.message);
+    return;
+  }
+
+  conteudo.innerHTML = `
+    <h2>Gerenciar capítulos</h2>
+
+    <label>Escolha a obra</label>
+
+    <select id="gerenciarObra" style="width:100%;padding:12px;margin:10px 0">
+      <option value="">Selecione uma obra</option>
+      ${obras.map(obra => `
+        <option value="${obra.id}">${obra.titulo}</option>
+      `).join('')}
+    </select>
+
+    <div id="listaCapitulosAdmin">
+      <p>Escolha uma obra para ver seus capítulos.</p>
+    </div>
+
+    <button onclick="mostrarBibliotecaAdmin()">
+      Voltar
+    </button>
+  `;
+
+  document.getElementById('gerenciarObra').onchange = carregarCapitulosAdmin;
+};
+  window.carregarCapitulosAdmin = async function(){
+  const obraId = document.getElementById('gerenciarObra').value;
+  const lista = document.getElementById('listaCapitulosAdmin');
+
+  if(!obraId){
+    lista.innerHTML = '<p>Escolha uma obra.</p>';
+    return;
+  }
+
+  lista.innerHTML = '<p>Carregando capítulos...</p>';
+
+  const { data, error } = await supabase
+    .from('capitulos')
+    .select('id, numero, titulo')
+    .eq('obra_id', obraId)
+    .order('numero');
+
+  if(error){
+    lista.innerHTML = '<p>Erro ao carregar capítulos.</p>';
+    console.error(error);
+    return;
+  }
+
+  if(!data.length){
+    lista.innerHTML = '<p>Nenhum capítulo cadastrado.</p>';
+    return;
+  }
+
+  lista.innerHTML = data.map(capitulo => `
+    <div style="background:#241632;padding:15px;margin:10px 0;border-radius:10px">
+      <h3>Capítulo ${capitulo.numero}</h3>
+      <p>${capitulo.titulo || 'Sem título'}</p>
+    </div>
+  `).join('');
 };
 window.alternarPublicacaoObra = async function(id, publicado){
   const novoEstado = !publicado;
