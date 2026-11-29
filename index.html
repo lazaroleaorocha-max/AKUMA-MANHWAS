@@ -131,6 +131,16 @@ footer{text-align:center;padding:30px;color:#aa94bb;font-size:12px}
 <h2>Últimos lançamentos</h2>
 <p style="color:#bba9ca">As novidades aparecerão aqui!</p>
 </main>
+  <section id="paginaObra" style="display:none;max-width:900px;margin:30px auto;padding:20px;color:white">
+  <button onclick="voltarBiblioteca()">← Voltar</button>
+
+  <div id="detalhesObra" style="margin-top:25px">
+  </div>
+
+  <h2>Capítulos</h2>
+  <div id="listaCapitulos">
+  </div>
+  </section>
 
 <footer>AKUMA MANHWAS © 2026<br>Um universo de histórias.</footer>
 
@@ -298,15 +308,21 @@ carregarObras();
     console.error('Erro ao abrir obra:', error);
     alert('Não foi possível abrir esta obra.');
     return;
-  }
+    }
+  document.querySelector('main').style.display = 'none';
+  document.getElementById('paginaObra').style.display = 'block';
 
-  alert(
-    data.titulo + '\n\n' +
-    'Autor: ' + (data.autor || 'Não informado') + '\n' +
-    'Artista: ' + (data.artista || 'Não informado') + '\n' +
-    'Gêneros: ' + (data.generos || []).join(', ') + '\n\n' +
-    (data.sinopse || 'Sinopse não cadastrada.')
-  );
+  document.getElementById('detalhesObra').innerHTML = `
+    <h1>${data.titulo}</h1>
+    <p><strong>Autor:</strong> ${data.autor || 'Não informado'}</p>
+    <p><strong>Artista:</strong> ${data.artista || 'Não informado'}</p>
+    <p><strong>Gêneros:</strong> ${(data.generos || []).join(', ')}</p>
+    <p><strong>Status:</strong> ${data.status || 'Não informado'}</p>
+    <p><strong>Sinopse:</strong> ${data.sinopse || 'Sinopse não cadastrada.'}</p>
+  `;
+
+  document.getElementById('listaCapitulos').innerHTML =
+    '<p>Nenhum capítulo cadastrado ainda.</p>';
   }
 
 window.abrirObra = abrirObra;
