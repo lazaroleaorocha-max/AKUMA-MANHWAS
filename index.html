@@ -338,6 +338,32 @@ async function atualizarUsuario(){
     botaoConta.style.borderRadius = '';
   }
   }
+  window.abrirPerfilPublico = async function(id){
+
+  const { data: perfil, error } = await supabase
+    .from('perfis')
+    .select('nome_usuario, foto_url, biografia')
+    .eq('id', id)
+    .maybeSingle();
+
+  if(error || !perfil){
+    alert('Não foi possível carregar esse perfil.');
+    return;
+  }
+
+  document.getElementById('fotoPerfilPublico').src =
+    perfil.foto_url || '';
+
+  document.getElementById('nomePerfilPublico').textContent =
+    perfil.nome_usuario || 'Usuário';
+
+  document.getElementById('bioPerfilPublico').textContent =
+    perfil.biografia || 'Este usuário ainda não adicionou uma biografia.';
+
+  document.querySelector('main').style.display = 'none';
+  document.getElementById('perfil').style.display = 'none';
+  document.getElementById('perfilPublico').style.display = 'block';
+};
 
 async function verificarAdministrador(){
   const { data: { session } } = await supabase.auth.getSession();
