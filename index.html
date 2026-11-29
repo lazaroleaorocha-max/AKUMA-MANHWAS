@@ -397,11 +397,15 @@ window.carregarComentarios = async function(obraId){
 
   const resultados = await Promise.all(
     comentarios.map(async comentario => {
-      const { data: perfil } = await supabase
-        .from('perfis')
-        .select('nome_usuario, foto_url')
-        .eq('id', comentario.usuario_id)
-        .maybeSingle();
+      const { data: perfil, error: erroPerfil } = await supabase
+  .from('perfis')
+  .select('nome_usuario, foto_url')
+  .eq('id', comentario.usuario_id)
+  .maybeSingle();
+
+if(erroPerfil){
+  console.error('Erro ao carregar perfil do comentário:', erroPerfil);
+}
 
       return { comentario, perfil };
     })
