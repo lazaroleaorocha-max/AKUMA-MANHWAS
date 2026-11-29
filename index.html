@@ -516,6 +516,7 @@ window.abrirCapitulo = abrirCapitulo;
 };
   window.salvarNovaObra = async function(){
   const titulo = document.getElementById('novaTitulo').value.trim();
+  const arquivoCapa = document.getElementById('novaCapa').files[0];
 
   if(!titulo){
     alert('Digite o título da obra.');
@@ -537,6 +538,54 @@ window.abrirCapitulo = abrirCapitulo;
     sinopse: document.getElementById('novaSinopse').value.trim(),
     publicado: true
   };
+
+  const { data: obraSalva, error } = await supabase
+    .from('obras')
+    .insert(obra)
+    .select()
+    .single();
+
+  if(error){
+    alert('Erro ao salvar a obra: ' + error.message);
+    return;
+  }
+
+  if(arquivoCapa){
+    const nomeArquivo = arquivoCapa.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const caminhoCapa = `capas/${Date.now()}-${nomeArquivo}`;
+
+    const { error: erroUpload } = await supabase
+      .storage
+      .from('manhwas')
+      .upload(caminhoCapa, arquivoCapa, {
+        contentType: arquivoCapa.type
+      });
+
+    if(erroUpload){
+      alert('A obra foi cadastrada, mas houve erro ao enviar a capa: ' + erroUpload.message);
+      mostrarBibliotecaAdmin();
+      return;
+    }
+
+    const { data: urlData } = supabase
+      .storage
+      .from('manhwas')
+      .getPublicUrl(caminhoCapa);
+
+    const { error: erroAtualizacao } = await supabase
+      .from('obras')
+      .update({ capa_path: urlData.publicUrl })
+      .eq('id', obraSalva.id);
+
+    if(erroAtualizacao){
+      alert('Obra cadastrada, mas não foi possível salvar o endereço da capa: ' + erroAtualizacao.message);
+      return;
+    }
+  }
+
+  alert('Obra cadastrada com sucesso!');
+  mostrarBibliotecaAdmin();
+};
 
   const { error } = await supabase
     .from('obras')
