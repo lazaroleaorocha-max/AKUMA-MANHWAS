@@ -1197,11 +1197,14 @@ document.getElementById('sairPerfil').addEventListener('click', async () => {
   document.getElementById('perfil').style.display = 'none';
   document.querySelector('main').style.display = 'block';
 });
+
 document.getElementById('salvarPerfil').addEventListener('click', async () => {
   const nome = document.getElementById('nomeUsuario').value.trim();
   const biografia = document.getElementById('biografiaUsuario').value.trim();
   const mensagemPerfil = document.getElementById('mensagemPerfil');
+
   const arquivo = document.getElementById('arquivoFotoPerfil').files[0];
+  const arquivoBanner = document.getElementById('arquivoBannerPerfil').files[0];
 
   if(nome.length < 3){
     mensagemPerfil.textContent = 'O nome precisa ter pelo menos 3 caracteres.';
@@ -1215,7 +1218,16 @@ document.getElementById('salvarPerfil').addEventListener('click', async () => {
     return;
   }
 
-  let fotoUrl = document.getElementById('fotoPerfilAtual').src;
+  mensagemPerfil.textContent = 'Salvando perfil...';
+
+  const { data: perfilAtual } = await supabase
+    .from('perfis')
+    .select('foto_url, banner_url')
+    .eq('id', session.user.id)
+    .maybeSingle();
+
+  let fotoUrl = perfilAtual?.foto_url || null;
+  let bannerUrl = perfilAtual?.banner_url || null;
 
   if(arquivo){
     const nomeArquivo = arquivo.name.replace(/[^a-zA-Z0-9.-]/g, '_');
@@ -1239,13 +1251,36 @@ document.getElementById('salvarPerfil').addEventListener('click', async () => {
     fotoUrl = urlFoto.publicUrl;
   }
 
+  if(arquivoBanner){
+    const nomeArquivo = arquivoBanner.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+    const caminho = `avatars/${session.user.id}/banner-${Date.now()}-${nomeArquivo}`;
+
+    const { error: erroUploadBanner } = await supabase.storage
+      .from('manhwas')
+      .upload(caminho, arquivoBanner, {
+        contentType: arquivoBanner.type
+      });
+
+    if(erroUploadBanner){
+      mensagemPerfil.textContent = 'Erro ao enviar banner: ' + erroUploadBanner.message;
+      return;
+    }
+
+    const { data: urlBanner } = supabase.storage
+      .from('manhwas')
+      .getPublicUrl(caminho);
+
+    bannerUrl = urlBanner.publicUrl;
+  }
+
   const { error } = await supabase
     .from('perfis')
     .upsert({
       id: session.user.id,
       nome_usuario: nome,
       biografia: biografia,
-      foto_url: fotoUrl || null
+      foto_url: fotoUrl,
+      banner_url: bannerUrl
     });
 
   if(error){
@@ -1259,6 +1294,7 @@ document.getElementById('salvarPerfil').addEventListener('click', async () => {
 
   mensagemPerfil.textContent = 'Perfil salvo com sucesso! 💜';
 });
+  
 window.addEventListener('popstate', function(event){
   const inicio = document.querySelector('main');
   const paginaObra = document.getElementById('paginaObra');
@@ -1311,6 +1347,16 @@ function buscar(){
 
   <h2 style="color:#d5a0ff">Meu perfil</h2>
 
+  
+  <div style="margin:20px 0">
+  <label for="arquivoBannerPerfil">Alterar banner do perfil</label>
+  <input
+    id="arquivoBannerPerfil"
+    type="file"
+    accept="image/*"
+    style="display:block;margin:15px auto"
+  >
+  </div>
   <label for="arquivoFotoPerfil">Alterar foto de perfil</label>
   <input
     id="arquivoFotoPerfil"
