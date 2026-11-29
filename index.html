@@ -469,7 +469,7 @@ window.abrirCapitulo = abrirCapitulo;
   document.getElementById('paginaObra').style.display = 'none';
   document.getElementById('painelAdmin').style.display = 'block';
 };
-  window.mostrarBibliotecaAdmin = async function(){
+window.mostrarBibliotecaAdmin = async function(){
   const conteudo = document.getElementById('conteudoAdmin');
 
   conteudo.innerHTML = '<p>Carregando obras...</p>';
@@ -500,14 +500,45 @@ window.abrirCapitulo = abrirCapitulo;
         <div>
           <h3>${obra.titulo}</h3>
           <p>${obra.status || 'Status não informado'}</p>
-          <button onclick="editarObraAdmin('${obra.id}')">Editar obra</button>
+
+          <p>
+            ${obra.publicado ? '🟢 Publicada' : '🔴 Despublicada'}
+          </p>
+
+          <button onclick="editarObraAdmin('${obra.id}')">
+            Editar obra
+          </button>
+
+          <button onclick="alternarPublicacaoObra('${obra.id}', ${!!obra.publicado})">
+            ${obra.publicado ? 'Despublicar obra' : 'Publicar obra'}
+          </button>
         </div>
 
       </div>
     `;
   });
 };
- window.editarObraAdmin = async function(id){
+window.alternarPublicacaoObra = async function(id, publicado){
+  const novoEstado = !publicado;
+
+  const { error } = await supabase
+    .from('obras')
+    .update({ publicado: novoEstado })
+    .eq('id', id);
+
+  if(error){
+    alert('Erro ao alterar publicação: ' + error.message);
+    return;
+  }
+
+  alert(novoEstado
+    ? 'Obra publicada com sucesso!'
+    : 'Obra despublicada com sucesso!'
+  );
+
+  mostrarBibliotecaAdmin();
+};
+  window.editarObraAdmin = async function(id){
   const conteudo = document.getElementById('conteudoAdmin');
 
   conteudo.innerHTML = '<p>Carregando obra...</p>';
