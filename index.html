@@ -597,6 +597,65 @@ window.abrirCapitulo = abrirCapitulo;
   alert('Obra atualizada com sucesso!');
   mostrarBibliotecaAdmin();
 };
+ window.adicionarCapituloAdmin = async function(){
+  const conteudo = document.getElementById('conteudoAdmin');
+
+  const { data: obras, error } = await supabase
+    .from('obras')
+    .select('id, titulo')
+    .order('titulo');
+
+  if(error){
+    alert('Erro ao carregar obras: ' + error.message);
+    return;
+  }
+
+  conteudo.innerHTML = `
+    <h2>Adicionar capítulo</h2>
+
+    <label>Escolha a obra</label>
+    <select id="capituloObra" style="width:100%;padding:12px;margin:10px 0">
+      ${obras.map(obra => `
+        <option value="${obra.id}">${obra.titulo}</option>
+      `).join('')}
+    </select>
+
+    <label>Número do capítulo</label>
+    <input id="capituloNumero" type="number" min="1" placeholder="Ex.: 1">
+
+    <label>Título do capítulo</label>
+    <input id="capituloTitulo" placeholder="Ex.: O começo">
+
+    <button onclick="salvarCapituloAdmin()">Salvar capítulo</button>
+    <button onclick="mostrarBibliotecaAdmin()">Cancelar</button>
+  `;
+};
+  window.salvarCapituloAdmin = async function(){
+  const obra_id = document.getElementById('capituloObra').value;
+  const numero = Number(document.getElementById('capituloNumero').value);
+  const titulo = document.getElementById('capituloTitulo').value.trim();
+
+  if(!obra_id || !numero || numero < 1){
+    alert('Selecione uma obra e informe um número válido.');
+    return;
+  }
+
+  const { error } = await supabase
+    .from('capitulos')
+    .insert({
+      obra_id,
+      numero,
+      titulo
+    });
+
+  if(error){
+    alert('Erro ao salvar capítulo: ' + error.message);
+    return;
+  }
+
+  alert('Capítulo cadastrado com sucesso!');
+  mostrarBibliotecaAdmin();
+};
   window.novaObraAdmin = function(){
   const conteudo = document.getElementById('conteudoAdmin');
 
@@ -634,6 +693,7 @@ window.abrirCapitulo = abrirCapitulo;
     <input id="novaCapa" type="file" accept="image/*">
 
     <button onclick="salvarNovaObra()">Salvar obra</button>
+    <button onclick="adicionarCapituloAdmin()">Adicionar capítulo</button>
     <button onclick="mostrarBibliotecaAdmin()">Cancelar</button>
   `;
 };
