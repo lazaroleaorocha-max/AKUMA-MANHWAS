@@ -227,7 +227,7 @@ botaoConta.addEventListener('click', async () => {
 
     const { data: perfil } = await supabase
       .from('perfis')
-      .select('nome_usuario, foto_url, biografia')
+      .select('nome_usuario, foto_url, biografia, banner_url')
       .eq('id', session.user.id)
       .maybeSingle();
 
