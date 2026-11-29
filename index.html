@@ -341,8 +341,6 @@ async function atualizarUsuario(){
 
 window.abrirPerfilPublico = async function(id){
 
-window.abrirPerfilPublico = async function(id){
-
   const { data: perfil, error } = await supabase
     .from('perfis')
     .select('nome_usuario, foto_url, biografia, banner_url')
