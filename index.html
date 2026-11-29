@@ -343,6 +343,7 @@ verificarAdministrador();
 
 carregarObras();
   async function abrirObra(id) {
+    history.pushState({ tela: 'obra' }, '', '#obra');
   const { data, error } = await supabase
     .from('obras')
     .select('*')
@@ -435,6 +436,7 @@ window.abrirObra = abrirObra;
 
 window.abrirCapitulo = abrirCapitulo;
   window.abrirPainelAdmin = async function(){
+    history.pushState({ tela: 'admin' }, '', '#admin');
   const admin = await verificarAdministrador();
 
   if(!admin){
@@ -813,6 +815,25 @@ document.getElementById('salvarPerfil').addEventListener('click', async () => {
   }
 
   mensagemPerfil.textContent = 'Nome de usuário salvo com sucesso!';
+});
+window.addEventListener('popstate', function(event){
+  const inicio = document.querySelector('main');
+  const paginaObra = document.getElementById('paginaObra');
+  const painelAdmin = document.getElementById('painelAdmin');
+
+  if(event.state && event.state.tela === 'obra'){
+    inicio.style.display = 'none';
+    painelAdmin.style.display = 'none';
+    paginaObra.style.display = 'block';
+  } else if(event.state && event.state.tela === 'admin'){
+    inicio.style.display = 'none';
+    paginaObra.style.display = 'none';
+    painelAdmin.style.display = 'block';
+  } else {
+    paginaObra.style.display = 'none';
+    painelAdmin.style.display = 'none';
+    inicio.style.display = 'block';
+  }
 });
 </script>
 
