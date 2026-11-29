@@ -308,6 +308,9 @@ carregarObras();
     (data.sinopse || 'Sinopse não cadastrada.')
   );
   }
+
+window.abrirObra = abrirObra;
+ 
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
 
