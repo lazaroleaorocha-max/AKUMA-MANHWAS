@@ -217,17 +217,27 @@ botaoConta.addEventListener('click', async () => {
   const { data: { session } } = await supabase.auth.getSession();
 
   if(session){
-    document.getElementById('emailPerfil').textContent = session.user.email || 'Não informado';
-const { data: perfil } = await supabase
-  .from('perfis')
-  .select('nome_usuario')
-  .eq('id', session.user.id)
-  .maybeSingle();
+    document.getElementById('emailPerfil').textContent =
+      session.user.email || 'Não informado';
 
-document.getElementById('nomeUsuario').value =
-  perfil?.nome_usuario || '';
+    const { data: perfil } = await supabase
+      .from('perfis')
+      .select('nome_usuario, foto_url, biografia')
+      .eq('id', session.user.id)
+      .maybeSingle();
+
+    document.getElementById('nomeUsuario').value =
+      perfil?.nome_usuario || '';
+
+    document.getElementById('biografiaUsuario').value =
+      perfil?.biografia || '';
+
+    document.getElementById('fotoPerfilAtual').src =
+      perfil?.foto_url || '';
+
     document.querySelector('main').style.display = 'none';
     document.getElementById('perfil').style.display = 'block';
+
   }else{
     modoCadastro = false;
     atualizarModal();
@@ -984,7 +994,9 @@ document.getElementById('sairPerfil').addEventListener('click', async () => {
 });
 document.getElementById('salvarPerfil').addEventListener('click', async () => {
   const nome = document.getElementById('nomeUsuario').value.trim();
+  const biografia = document.getElementById('biografiaUsuario').value.trim();
   const mensagemPerfil = document.getElementById('mensagemPerfil');
+  const arquivo = document.getElementById('arquivoFotoPerfil').files[0];
 
   if(nome.length < 3){
     mensagemPerfil.textContent = 'O nome precisa ter pelo menos 3 caracteres.';
@@ -998,11 +1010,37 @@ document.getElementById('salvarPerfil').addEventListener('click', async () => {
     return;
   }
 
+  let fotoUrl = document.getElementById('fotoPerfilAtual').src;
+
+  if(arquivo){
+    const nomeArquivo = arquivo.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+    const caminho = `avatars/${session.user.id}/${Date.now()}-${nomeArquivo}`;
+
+    const { error: erroUpload } = await supabase.storage
+      .from('manhwas')
+      .upload(caminho, arquivo, {
+        contentType: arquivo.type
+      });
+
+    if(erroUpload){
+      mensagemPerfil.textContent = 'Erro ao enviar foto: ' + erroUpload.message;
+      return;
+    }
+
+    const { data: urlFoto } = supabase.storage
+      .from('manhwas')
+      .getPublicUrl(caminho);
+
+    fotoUrl = urlFoto.publicUrl;
+  }
+
   const { error } = await supabase
     .from('perfis')
     .upsert({
       id: session.user.id,
-      nome_usuario: nome
+      nome_usuario: nome,
+      biografia: biografia,
+      foto_url: fotoUrl || null
     });
 
   if(error){
@@ -1012,7 +1050,9 @@ document.getElementById('salvarPerfil').addEventListener('click', async () => {
     return;
   }
 
-  mensagemPerfil.textContent = 'Nome de usuário salvo com sucesso!';
+  document.getElementById('fotoPerfilAtual').src = fotoUrl || '';
+
+  mensagemPerfil.textContent = 'Perfil salvo com sucesso! 💜';
 });
 window.addEventListener('popstate', function(event){
   const inicio = document.querySelector('main');
@@ -1055,29 +1095,62 @@ function buscar(){
 </script>
 
 <section id="perfil" style="display:none;max-width:600px;margin:30px auto;padding:22px;background:#21152d;border:1px solid #68458a;border-radius:16px">
-  <h2 style="color:#d5a0ff">Minha conta</h2>
-  <p>Bem-vindo à AKUMA MANHWAS!</p>
+<div style="text-align:center;padding:25px;background:#1b1226;border-radius:16px">
+
+  <img
+    id="fotoPerfilAtual"
+    src=""
+    alt="Foto de perfil"
+    style="width:110px;height:110px;border-radius:50%;object-fit:cover;background:#392649;border:3px solid #b66be0"
+  >
+
+  <h2 style="color:#d5a0ff">Meu perfil</h2>
+
+  <label for="arquivoFotoPerfil">Alterar foto de perfil</label>
+  <input
+    id="arquivoFotoPerfil"
+    type="file"
+    accept="image/*"
+    style="display:block;margin:15px auto"
+  >
+
   <p><strong>E-mail:</strong> <span id="emailPerfil">Carregando...</span></p>
-<div style="margin-top:20px">
+
   <label for="nomeUsuario">Nome de usuário:</label>
   <input
     id="nomeUsuario"
     type="text"
-    placeholder="Escolha seu nome de usuário"
     maxlength="20"
-    style="width:100%;padding:12px;border-radius:8px;border:0;margin-top:10px"
+    placeholder="Seu nome de usuário"
+    style="width:100%;padding:12px;margin:10px 0;border-radius:8px"
   >
 
-  <button id="salvarPerfil" style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">
-    Salvar nome
+  <label for="biografiaUsuario">Biografia:</label>
+  <textarea
+    id="biografiaUsuario"
+    maxlength="250"
+    placeholder="Conte um pouquinho sobre você..."
+    style="width:100%;padding:12px;margin:10px 0;border-radius:8px"
+  ></textarea>
+
+  <button id="salvarPerfil"
+    style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">
+    Salvar perfil
   </button>
 
   <p id="mensagemPerfil"></p>
+
+  <button onclick="mostrarBiblioteca()"
+    style="padding:12px;background:#68458a;color:white;border:0;border-radius:8px">
+    Voltar à biblioteca
+  </button>
+
+  <button id="sairPerfil"
+    style="padding:12px;background:#8b315d;color:white;border:0;border-radius:8px">
+    Sair da conta
+  </button>
+
 </div>
-  <button onclick="mostrarBiblioteca()" style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px">Voltar à biblioteca</button>
-<button id="sairPerfil" style="padding:12px;background:#8b315d;color:white;border:0;border-radius:8px">
-  Sair da conta
-</button>
 </section>
 
 <script>
