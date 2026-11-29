@@ -446,6 +446,34 @@ window.abrirCapitulo = abrirCapitulo;
   document.getElementById('paginaObra').style.display = 'none';
   document.getElementById('painelAdmin').style.display = 'block';
 };
+  window.mostrarBibliotecaAdmin = async function(){
+  const conteudo = document.getElementById('conteudoAdmin');
+
+  conteudo.innerHTML = '<p>Carregando obras...</p>';
+
+  const { data, error } = await supabase
+    .from('obras')
+    .select('*')
+    .order('criado_em', { ascending: false });
+
+  if(error){
+    conteudo.innerHTML = '<p>Erro ao carregar obras.</p>';
+    console.error(error);
+    return;
+  }
+
+  conteudo.innerHTML = '<h2>Obras cadastradas</h2>';
+
+  data.forEach(obra => {
+    conteudo.innerHTML += `
+      <div style="background:#241632;padding:15px;margin:12px 0;border-radius:12px">
+        <h3>${obra.titulo}</h3>
+        <p>${obra.status || 'Status não informado'}</p>
+        <button onclick="editarObraAdmin('${obra.id}')">Editar obra</button>
+      </div>
+    `;
+  });
+};
  
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
