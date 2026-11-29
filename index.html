@@ -1517,6 +1517,7 @@ function abrirAbaPerfil(aba) {
   lista.innerHTML = '<p>Verificando sua sessão...</p>';
 
   const { data: { session } } = await supabase.auth.getSession();
+    console.log('Sessão:', session);
     lista.innerHTML = '<p>Sessão verificada! Buscando histórico...</p>';
 
   if (!session) {
