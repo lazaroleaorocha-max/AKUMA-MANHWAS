@@ -365,7 +365,95 @@ window.abrirPerfilPublico = async function(id){
   document.getElementById('perfil').style.display = 'none';
   document.getElementById('perfilPublico').style.display = 'block';
 };
+function escaparHTML(texto){
+  return String(texto).replace(/[&<>"']/g, caractere => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[caractere]);
+}
 
+window.carregarComentarios = async function(obraId){
+  const lista = document.getElementById('listaComentarios');
+
+  const { data: comentarios, error } = await supabase
+    .from('comentarios')
+    .select('*')
+    .eq('obra_id', obraId)
+    .order('criado_em', { ascending: false });
+
+  if(error){
+    lista.textContent = 'Erro ao carregar comentários.';
+    console.error(error);
+    return;
+  }
+
+  if(!comentarios || comentarios.length === 0){
+    lista.textContent = 'Ainda não há comentários. Seja o primeiro!';
+    return;
+  }
+
+  const resultados = await Promise.all(
+    comentarios.map(async comentario => {
+      const { data: perfil } = await supabase
+        .from('perfis')
+        .select('nome_usuario, foto_url')
+        .eq('id', comentario.usuario_id)
+        .maybeSingle();
+
+      return { comentario, perfil };
+    })
+  );
+
+  lista.innerHTML = resultados.map(({comentario, perfil}) => `
+    <div style="background:#241632;padding:15px;border-radius:12px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img
+          src="${escaparHTML(perfil?.foto_url || '')}"
+          alt="Foto do usuário"
+          style="width:38px;height:38px;border-radius:50%;object-fit:cover;background:#392649"
+        >
+        <strong>${escaparHTML(perfil?.nome_usuario || 'Leitor')}</strong>
+      </div>
+      <p>${escaparHTML(comentario.texto)}</p>
+    </div>
+  `).join('');
+};
+
+window.enviarComentario = async function(obraId){
+  const campo = document.getElementById('novoComentario');
+  const texto = campo.value.trim();
+
+  if(!texto){
+    alert('Escreva um comentário primeiro.');
+    return;
+  }
+
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if(!session){
+    alert('Entre na sua conta para comentar.');
+    return;
+  }
+
+  const { error } = await supabase
+    .from('comentarios')
+    .insert({
+      obra_id: obraId,
+      usuario_id: session.user.id,
+      texto: texto
+    });
+
+  if(error){
+    alert('Erro ao publicar: ' + error.message);
+    return;
+  }
+
+  campo.value = '';
+  await window.carregarComentarios(obraId);
+};
 async function verificarAdministrador(){
   const { data: { session } } = await supabase.auth.getSession();
 
