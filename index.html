@@ -313,6 +313,7 @@ carregarObras();
   document.getElementById('paginaObra').style.display = 'block';
 
   document.getElementById('detalhesObra').innerHTML = `
+   <img src="${data.capa_path || ''}" alt="Capa de ${data.titulo}" style="width:220px;max-width:100%;border-radius:14px;margin-bottom:20px">
     <h1>${data.titulo}</h1>
     <p><strong>Autor:</strong> ${data.autor || 'Não informado'}</p>
     <p><strong>Artista:</strong> ${data.artista || 'Não informado'}</p>
