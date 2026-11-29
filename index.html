@@ -643,7 +643,8 @@ carregarObras();
 
 window.abrirObra = abrirObra;
 
-  async function abrirCapitulo(id) {
+  
+async function abrirCapitulo(id) {
   const { data: capitulo, error: erroCapitulo } = await supabase
     .from('capitulos')
     .select('*')
@@ -654,6 +655,26 @@ window.abrirObra = abrirObra;
     alert('Não foi possível abrir este capítulo.');
     console.error(erroCapitulo);
     return;
+  }
+
+  // Registrar histórico de leitura
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (session) {
+    const { error: erroHistorico } = await supabase
+      .from('historico_leitura')
+      .upsert({
+        usuario_id: session.user.id,
+        obra_id: capitulo.obra_id,
+        capitulo_id: capitulo.id,
+        atualizado_em: new Date().toISOString()
+      }, {
+        onConflict: 'usuario_id,obra_id'
+      });
+
+    if (erroHistorico) {
+      console.error('Erro ao registrar histórico:', erroHistorico);
+    }
   }
 
   const { data: paginas, error: erroPaginas } = await supabase
@@ -679,7 +700,8 @@ window.abrirObra = abrirObra;
             style="display:block;width:100%;max-width:700px;margin:0 auto 8px">
         `).join('')
       : '<p>Nenhuma página cadastrada neste capítulo.</p>';
-}
+  }
+  
 
 window.abrirCapitulo = abrirCapitulo;
   window.abrirPainelAdmin = async function(){
