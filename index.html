@@ -287,6 +287,27 @@ atualizarUsuario();
 }
 
 carregarObras();
+  async function abrirObra(id) {
+  const { data, error } = await supabase
+    .from('obras')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) {
+    console.error('Erro ao abrir obra:', error);
+    alert('Não foi possível abrir esta obra.');
+    return;
+  }
+
+  alert(
+    data.titulo + '\n\n' +
+    'Autor: ' + (data.autor || 'Não informado') + '\n' +
+    'Artista: ' + (data.artista || 'Não informado') + '\n' +
+    'Gêneros: ' + (data.generos || []).join(', ') + '\n\n' +
+    (data.sinopse || 'Sinopse não cadastrada.')
+  );
+  }
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
 
