@@ -322,11 +322,73 @@ carregarObras();
     <p><strong>Sinopse:</strong> ${data.sinopse || 'Sinopse não cadastrada.'}</p>
   `;
 
-  document.getElementById('listaCapitulos').innerHTML =
-    '<p>Nenhum capítulo cadastrado ainda.</p>';
+      const { data: capitulos, error: erroCapitulos } = await supabase
+    .from('capitulos')
+    .select('*')
+    .eq('obra_id', data.id)
+    .order('numero', { ascending: true });
+
+  const lista = document.getElementById('listaCapitulos');
+
+  if (erroCapitulos) {
+    lista.innerHTML = '<p>Erro ao carregar capítulos.</p>';
+    console.error(erroCapitulos);
+    return;
+  }
+
+  if (!capitulos || capitulos.length === 0) {
+    lista.innerHTML = '<p>Nenhum capítulo cadastrado ainda.</p>';
+  } else {
+    lista.innerHTML = capitulos.map(capitulo => `
+      <button onclick="abrirCapitulo('${capitulo.id}')"
+        style="display:block;width:100%;padding:14px;margin:10px 0;background:#38204d;color:white;border:1px solid #68458a;border-radius:10px;text-align:left">
+        Capítulo ${capitulo.numero} - ${capitulo.titulo || 'Sem título'}
+      </button>
+    `).join('');
+  }
   }
 
 window.abrirObra = abrirObra;
+
+  async function abrirCapitulo(id) {
+  const { data: capitulo, error: erroCapitulo } = await supabase
+    .from('capitulos')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (erroCapitulo) {
+    alert('Não foi possível abrir este capítulo.');
+    console.error(erroCapitulo);
+    return;
+  }
+
+  const { data: paginas, error: erroPaginas } = await supabase
+    .from('paginas')
+    .select('*')
+    .eq('capitulo_id', id)
+    .order('numero', { ascending: true });
+
+  if (erroPaginas) {
+    alert('Não foi possível carregar as páginas.');
+    console.error(erroPaginas);
+    return;
+  }
+
+  document.getElementById('detalhesObra').innerHTML =
+    '<h1>' + (capitulo.titulo || 'Capítulo ' + capitulo.numero) + '</h1>';
+
+  document.getElementById('listaCapitulos').innerHTML =
+    paginas && paginas.length > 0
+      ? paginas.map(pagina => `
+          <img src="${pagina.imagem}"
+            alt="Página ${pagina.numero}"
+            style="display:block;width:100%;max-width:700px;margin:0 auto 8px">
+        `).join('')
+      : '<p>Nenhuma página cadastrada neste capítulo.</p>';
+}
+
+window.abrirCapitulo = abrirCapitulo;
  
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
