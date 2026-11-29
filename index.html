@@ -287,6 +287,30 @@ document.getElementById('formConta').addEventListener('submit', async (e) => {
 });
 
 async function atualizarUsuario(){
+  async function verificarAdministrador(){
+  const { data: { session } } = await supabase.auth.getSession();
+
+  const botaoAdmin = document.getElementById('botaoAdmin');
+
+  if(!session){
+    botaoAdmin.style.display = 'none';
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('administradores')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if(error){
+    console.error('Erro ao verificar administrador:', error);
+    botaoAdmin.style.display = 'none';
+    return;
+  }
+
+  botaoAdmin.style.display = data ? 'inline-block' : 'none';
+}
   const { data: { session } } = await supabase.auth.getSession();
 
   botaoConta.textContent = session ? 'Minha conta / Sair' : 'Entrar';
