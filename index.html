@@ -287,14 +287,19 @@ document.getElementById('formConta').addEventListener('submit', async (e) => {
 });
 
 async function atualizarUsuario(){
-  async function verificarAdministrador(){
+  const { data: { session } } = await supabase.auth.getSession();
+
+  botaoConta.textContent = session ? 'Minha conta / Sair' : 'Entrar';
+}
+
+async function verificarAdministrador(){
   const { data: { session } } = await supabase.auth.getSession();
 
   const botaoAdmin = document.getElementById('botaoAdmin');
 
   if(!session){
     botaoAdmin.style.display = 'none';
-    return;
+    return false;
   }
 
   const { data, error } = await supabase
@@ -306,21 +311,21 @@ async function atualizarUsuario(){
   if(error){
     console.error('Erro ao verificar administrador:', error);
     botaoAdmin.style.display = 'none';
-    return;
+    return false;
   }
 
   botaoAdmin.style.display = data ? 'inline-block' : 'none';
-}
-  const { data: { session } } = await supabase.auth.getSession();
-
-  botaoConta.textContent = session ? 'Minha conta / Sair' : 'Entrar';
+  return !!data;
 }
 
 supabase.auth.onAuthStateChange(() => {
   atualizarUsuario();
-});                        
+  verificarAdministrador();
+});
 
 atualizarUsuario();
+verificarAdministrador();
+  
   async function carregarObras() {
   const { data, error } = await supabase
     .from('obras')
@@ -429,6 +434,18 @@ window.abrirObra = abrirObra;
 }
 
 window.abrirCapitulo = abrirCapitulo;
+  window.abrirPainelAdmin = async function(){
+  const admin = await verificarAdministrador();
+
+  if(!admin){
+    alert('Acesso não autorizado.');
+    return;
+  }
+
+  document.querySelector('main').style.display = 'none';
+  document.getElementById('paginaObra').style.display = 'none';
+  document.getElementById('painelAdmin').style.display = 'block';
+};
  
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
