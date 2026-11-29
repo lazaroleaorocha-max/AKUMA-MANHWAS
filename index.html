@@ -552,25 +552,32 @@ carregarObras();
 
     <hr style="border:1px solid #68458a;margin:25px 0">
 
-    <div id="areaComentarios">
-      <h2 style="color:#d5a0ff">Comentários 💬</h2>
+ <details id="areaComentarios" style="margin-top:25px;background:#21152d;padding:15px;border-radius:12px;border:1px solid #68458a">
 
-      <textarea
-        id="novoComentario"
-        maxlength="1000"
-        placeholder="O que você achou dessa obra?"
-        style="width:100%;padding:12px;border-radius:10px;min-height:100px"
-      ></textarea>
+  <summary style="color:#d5a0ff;font-size:20px;font-weight:bold;cursor:pointer">
+    💬 Comentários
+  </summary>
 
-      <button onclick="enviarComentario('${data.id}')"
-        style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px;margin-top:10px">
-        Publicar comentário
-      </button>
+  <div style="margin-top:18px">
 
-      <div id="listaComentarios" style="margin-top:20px">
-        Carregando comentários...
-      </div>
+    <textarea
+      id="novoComentario"
+      maxlength="1000"
+      placeholder="O que você achou dessa obra?"
+      style="width:100%;padding:12px;border-radius:10px;min-height:100px"
+    ></textarea>
+
+    <button onclick="enviarComentario('${data.id}')"
+      style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px;margin-top:10px">
+      Publicar comentário
+    </button>
+
+    <div id="listaComentarios" style="margin-top:20px;max-height:400px;overflow-y:auto">
+      Carregando comentários...
     </div>
+
+  </div>
+</details>
   `;
       window.carregarComentarios(data.id);
 
