@@ -268,9 +268,25 @@ async function atualizarUsuario(){
 
 supabase.auth.onAuthStateChange(() => {
   atualizarUsuario();
-});
+});                        
 
 atualizarUsuario();
+  async function carregarObras() {
+  const { data, error } = await supabase
+    .from('obras')
+    .select('*')
+    .eq('publicado', true)
+    .order('criado_em', { ascending: false });
+
+  if (error) {
+    console.error('Erro ao carregar obras:', error);
+    return;
+  }
+
+  console.log('Obras carregadas:', data);
+}
+
+carregarObras();
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
 
