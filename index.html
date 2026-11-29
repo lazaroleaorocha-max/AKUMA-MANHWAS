@@ -484,6 +484,119 @@ window.abrirCapitulo = abrirCapitulo;
     `;
   });
 };
+ window.editarObraAdmin = async function(id){
+  const conteudo = document.getElementById('conteudoAdmin');
+
+  conteudo.innerHTML = '<p>Carregando obra...</p>';
+
+  const { data: obra, error } = await supabase
+    .from('obras')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if(error){
+    alert('Erro ao carregar obra: ' + error.message);
+    return;
+  }
+
+  conteudo.innerHTML = `
+    <h2>Editar obra</h2>
+
+    <label>Título</label>
+    <input id="editTitulo" value="${obra.titulo || ''}">
+
+    <label>Autor</label>
+    <input id="editAutor" value="${obra.autor || ''}">
+
+    <label>Artista</label>
+    <input id="editArtista" value="${obra.artista || ''}">
+
+    <label>Gêneros (separados por vírgula)</label>
+    <input id="editGeneros" value="${(obra.generos || []).join(', ')}">
+
+    <label>Status</label>
+    <input id="editStatus" value="${obra.status || ''}">
+
+    <label>Ano</label>
+    <input id="editAno" type="number" value="${obra.ano || ''}">
+
+    <label>Tipo</label>
+    <input id="editTipo" value="${obra.tipo || ''}">
+
+    <label>Classificação</label>
+    <input id="editClassificacao" value="${obra.classificacao || ''}">
+
+    <label>Sinopse</label>
+    <textarea id="editSinopse">${obra.sinopse || ''}</textarea>
+
+    <label>Trocar capa</label>
+    <input id="editCapa" type="file" accept="image/*">
+
+    <button onclick="salvarEdicaoObra('${obra.id}')">Salvar alterações</button>
+    <button onclick="mostrarBibliotecaAdmin()">Cancelar</button>
+  `;
+};
+  window.salvarEdicaoObra = async function(id){
+  const obra = {
+    titulo: document.getElementById('editTitulo').value.trim(),
+    autor: document.getElementById('editAutor').value.trim(),
+    artista: document.getElementById('editArtista').value.trim(),
+    generos: document.getElementById('editGeneros').value
+      .split(',')
+      .map(g => g.trim())
+      .filter(Boolean),
+    status: document.getElementById('editStatus').value.trim(),
+    ano: Number(document.getElementById('editAno').value) || null,
+    tipo: document.getElementById('editTipo').value.trim(),
+    classificacao: document.getElementById('editClassificacao').value.trim(),
+    sinopse: document.getElementById('editSinopse').value.trim()
+  };
+
+  if(!obra.titulo){
+    alert('O título é obrigatório.');
+    return;
+  }
+
+  const arquivoCapa = document.getElementById('editCapa').files[0];
+
+  if(arquivoCapa){
+    const nomeArquivo = arquivoCapa.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const caminhoCapa = `capas/${Date.now()}-${nomeArquivo}`;
+
+    const { error: erroUpload } = await supabase
+      .storage
+      .from('manhwas')
+      .upload(caminhoCapa, arquivoCapa, {
+        contentType: arquivoCapa.type
+      });
+
+    if(erroUpload){
+      alert('Erro ao enviar nova capa: ' + erroUpload.message);
+      return;
+    }
+
+    const { data: urlData } = supabase
+      .storage
+      .from('manhwas')
+      .getPublicUrl(caminhoCapa);
+
+    obra.capa_path = urlData.publicUrl;
+  }
+
+  const { error } = await supabase
+    .from('obras')
+    .update(obra)
+    .eq('id', id);
+
+  if(error){
+    alert('Erro ao atualizar obra: ' + error.message);
+    return;
+  }
+
+  alert('Obra atualizada com sucesso!');
+  mostrarBibliotecaAdmin();
+};
   window.novaObraAdmin = function(){
   const conteudo = document.getElementById('conteudoAdmin');
 
