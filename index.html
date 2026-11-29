@@ -835,11 +835,80 @@ window.mostrarBibliotecaAdmin = async function(){
   }
 
   lista.innerHTML = data.map(capitulo => `
-    <div style="background:#241632;padding:15px;margin:10px 0;border-radius:10px">
-      <h3>Capítulo ${capitulo.numero}</h3>
-      <p>${capitulo.titulo || 'Sem título'}</p>
-    </div>
-  `).join('');
+  <div style="background:#241632;padding:15px;margin:10px 0;border-radius:10px">
+    <h3>Capítulo ${capitulo.numero}</h3>
+    <p>${capitulo.titulo || 'Sem título'}</p>
+
+    <button onclick="excluirCapituloAdmin('${capitulo.id}', ${capitulo.numero})"
+      style="background:#b52d55;color:white;padding:10px;border:0;border-radius:8px">
+      Excluir capítulo
+    </button>
+  </div>
+`).join('');
+};
+  window.excluirCapituloAdmin = async function(id, numero){
+  const confirmar = confirm(
+    `Tem certeza que deseja excluir o capítulo ${numero} e todas as suas páginas? Essa ação não pode ser desfeita.`
+  );
+
+  if(!confirmar) return;
+
+  // Buscar imagens do capítulo
+  const { data: paginas, error: erroBusca } = await supabase
+    .from('paginas')
+    .select('imagem_path')
+    .eq('capitulo_id', id);
+
+  if(erroBusca){
+    alert('Erro ao localizar páginas: ' + erroBusca.message);
+    return;
+  }
+
+  // Preparar caminhos das imagens no Storage
+  const marcador = '/storage/v1/object/public/manhwas/';
+
+  const caminhos = paginas
+    .map(pagina => pagina.imagem_path.split(marcador)[1])
+    .filter(Boolean);
+
+  // Remover imagens do Storage
+  if(caminhos.length){
+    const { error: erroStorage } = await supabase
+      .storage
+      .from('manhwas')
+      .remove(caminhos);
+
+    if(erroStorage){
+      alert('Erro ao excluir imagens: ' + erroStorage.message);
+      return;
+    }
+  }
+
+  // Excluir registros das páginas
+  const { error: erroPaginas } = await supabase
+    .from('paginas')
+    .delete()
+    .eq('capitulo_id', id);
+
+  if(erroPaginas){
+    alert('Erro ao excluir páginas: ' + erroPaginas.message);
+    return;
+  }
+
+  // Excluir capítulo
+  const { error } = await supabase
+    .from('capitulos')
+    .delete()
+    .eq('id', id);
+
+  if(error){
+    alert('Erro ao excluir capítulo: ' + error.message);
+    return;
+  }
+
+  alert('Capítulo e páginas excluídos com sucesso!');
+
+  carregarCapitulosAdmin();
 };
 window.alternarPublicacaoObra = async function(id, publicado){
   const novoEstado = !publicado;
