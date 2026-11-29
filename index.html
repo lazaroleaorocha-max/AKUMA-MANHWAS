@@ -239,6 +239,15 @@ botaoConta.addEventListener('click', async () => {
 
     document.getElementById('fotoPerfilAtual').src =
       perfil?.foto_url || '';
+    const bannerAtual = document.getElementById('bannerPerfilAtual');
+
+if(perfil?.banner_url){
+  bannerAtual.src = perfil.banner_url;
+  bannerAtual.style.display = 'block';
+}else{
+  bannerAtual.removeAttribute('src');
+  bannerAtual.style.display = 'none';
+  }
 
     document.querySelector('main').style.display = 'none';
     document.getElementById('perfil').style.display = 'block';
