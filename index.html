@@ -1500,10 +1500,68 @@ function abrirAbaPerfil(aba) {
   ];
 
   abas.forEach(id => {
-    document.getElementById(id).style.display =
-      id === aba ? 'block' : 'none';
+    const elemento = document.getElementById(id);
+
+    if(elemento) {
+      elemento.style.display = id === aba ? 'block' : 'none';
+    }
   });
-}
+
+  if(aba === 'historicoPerfil') {
+    carregarHistoricoPerfil();
+  }
+  }
+  async function carregarHistoricoPerfil() {
+  const lista = document.getElementById('listaHistoricoPerfil');
+
+  lista.innerHTML = '<p>Carregando histórico...</p>';
+
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (!session) {
+    lista.innerHTML = '<p>Entre na sua conta para ver seu histórico.</p>';
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('historico_leitura')
+    .select(`
+      obra_id,
+      capitulo_id,
+      atualizado_em,
+      obras(titulo, capa_path),
+      capitulos(numero, titulo)
+    `)
+    .eq('usuario_id', session.user.id)
+    .order('atualizado_em', { ascending: false });
+
+  if (error) {
+    console.error('Erro no histórico:', error);
+    lista.innerHTML = '<p>Erro ao carregar histórico.</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    lista.innerHTML = '<p>Você ainda não possui leituras.</p>';
+    return;
+  }
+
+  lista.innerHTML = data.map(item => `
+    <div style="display:flex;gap:12px;background:#2b1b38;padding:12px;margin-bottom:12px;border-radius:12px;align-items:center">
+
+      <img src="${item.obras?.capa_path || ''}"
+        style="width:75px;height:100px;object-fit:cover;border-radius:8px">
+
+      <div>
+        <h3>${item.obras?.titulo || 'Obra'}</h3>
+        <p>Capítulo ${item.capitulos?.numero || ''}</p>
+        <button onclick="abrirCapitulo('${item.capitulo_id}')">
+          Continuar lendo
+        </button>
+      </div>
+    </div>
+  `).join('');
+  }
       </script>
   
 
