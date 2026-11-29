@@ -299,8 +299,40 @@ document.getElementById('formConta').addEventListener('submit', async (e) => {
 async function atualizarUsuario(){
   const { data: { session } } = await supabase.auth.getSession();
 
-  botaoConta.textContent = session ? 'Minha conta / Sair' : 'Entrar';
-}
+  if(session){
+    const { data: perfil } = await supabase
+      .from('perfis')
+      .select('foto_url, nome_usuario')
+      .eq('id', session.user.id)
+      .maybeSingle();
+
+    if(perfil?.foto_url){
+      botaoConta.innerHTML = `
+        <img
+          src="${perfil.foto_url}"
+          alt="Minha conta"
+          style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #d5a0ff"
+        >
+      `;
+    }else{
+      botaoConta.textContent = perfil?.nome_usuario
+        ? perfil.nome_usuario.charAt(0).toUpperCase()
+        : '👤';
+    }
+
+    botaoConta.style.width = '48px';
+    botaoConta.style.height = '48px';
+    botaoConta.style.padding = '3px';
+    botaoConta.style.borderRadius = '50%';
+
+  }else{
+    botaoConta.textContent = 'Entrar';
+    botaoConta.style.width = '';
+    botaoConta.style.height = '';
+    botaoConta.style.padding = '';
+    botaoConta.style.borderRadius = '';
+  }
+  }
 
 async function verificarAdministrador(){
   const { data: { session } } = await supabase.auth.getSession();
