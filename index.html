@@ -330,15 +330,16 @@ async function atualizarUsuario(){
     botaoConta.style.padding = '3px';
     botaoConta.style.borderRadius = '50%';
 
-  }else{
+    }else{
     botaoConta.textContent = 'Entrar';
     botaoConta.style.width = '';
     botaoConta.style.height = '';
     botaoConta.style.padding = '';
     botaoConta.style.borderRadius = '';
   }
-  }
-  window.abrirPerfilPublico = async function(id){
+}
+
+window.abrirPerfilPublico = async function(id){
 
   const { data: perfil, error } = await supabase
     .from('perfis')
@@ -459,8 +460,31 @@ carregarObras();
     <p><strong>Artista:</strong> ${data.artista || 'Não informado'}</p>
     <p><strong>Gêneros:</strong> ${(data.generos || []).join(', ')}</p>
     <p><strong>Status:</strong> ${data.status || 'Não informado'}</p>
-    <p><strong>Sinopse:</strong> ${data.sinopse || 'Sinopse não cadastrada.'}</p>
+        <p><strong>Sinopse:</strong> ${data.sinopse || 'Sinopse não cadastrada.'}</p>
+
+    <hr style="border:1px solid #68458a;margin:25px 0">
+
+    <div id="areaComentarios">
+      <h2 style="color:#d5a0ff">Comentários 💬</h2>
+
+      <textarea
+        id="novoComentario"
+        maxlength="1000"
+        placeholder="O que você achou dessa obra?"
+        style="width:100%;padding:12px;border-radius:10px;min-height:100px"
+      ></textarea>
+
+      <button onclick="enviarComentario('${data.id}')"
+        style="padding:12px;background:#9b55c5;color:white;border:0;border-radius:8px;margin-top:10px">
+        Publicar comentário
+      </button>
+
+      <div id="listaComentarios" style="margin-top:20px">
+        Carregando comentários...
+      </div>
+    </div>
   `;
+      carregarComentarios(data.id);
 
       const { data: capitulos, error: erroCapitulos } = await supabase
     .from('capitulos')
