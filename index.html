@@ -587,19 +587,7 @@ window.abrirCapitulo = abrirCapitulo;
   mostrarBibliotecaAdmin();
 };
 
-  const { error } = await supabase
-    .from('obras')
-    .insert(obra);
 
-  if(error){
-    console.error(error);
-    alert('Erro ao salvar a obra: ' + error.message);
-    return;
-  }
-
-  alert('Obra cadastrada com sucesso!');
-  mostrarBibliotecaAdmin();
-};
  
 document.getElementById('sairPerfil').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
