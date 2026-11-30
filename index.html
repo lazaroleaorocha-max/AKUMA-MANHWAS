@@ -1089,10 +1089,11 @@ window.alternarPublicacaoObra = async function(id, publicado){
   const { error } = await supabase
     .from('capitulos')
     .insert({
-      obra_id,
-      numero,
-      titulo
-    });
+  obra_id,
+  numero,
+  titulo,
+  publicado: true
+});
 
   if(error){
     alert('Erro ao salvar capítulo: ' + error.message);
