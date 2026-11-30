@@ -1763,6 +1763,21 @@ function mostrarBiblioteca(){
   document.getElementById('paginaObra').style.display = 'none';
   document.querySelector('main').style.display = 'block';
 }
+  
+<script>
+function mostrarBiblioteca(){
+  document.getElementById('perfil').style.display = 'none';
+  document.getElementById('paginaObra').style.display = 'none';
+  document.querySelector('main').style.display = 'block';
+}
+
+function voltarBiblioteca(){
+  document.getElementById('paginaObra').style.display = 'none';
+  document.getElementById('perfil').style.display = 'none';
+  document.getElementById('perfilPublico').style.display = 'none';
+  document.getElementById('painelAdmin').style.display = 'none';
+  document.querySelector('main').style.display = 'block';
+}
 </script>
 
 </body>
