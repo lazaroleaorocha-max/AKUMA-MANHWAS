@@ -697,6 +697,9 @@ async function abrirCapitulo(id) {
     return;
   }
 
+ document.getElementById('botaoVoltarObra').onclick = function(){
+  abrirObra(capitulo.obra_id);
+}; 
   document.getElementById('detalhesObra').innerHTML =
     '<h1>' + (capitulo.titulo || 'Capítulo ' + capitulo.numero) + '</h1>';
 
