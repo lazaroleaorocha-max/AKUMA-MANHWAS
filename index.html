@@ -581,6 +581,7 @@ carregarObras();
     }
   document.querySelector('main').style.display = 'none';
   document.getElementById('paginaObra').style.display = 'block';
+  document.getElementById('botaoVoltarObra').onclick = voltarBiblioteca;
 
   document.getElementById('detalhesObra').innerHTML = `
    <img src="${data.capa_path || ''}" alt="Capa de ${data.titulo}" style="width:220px;max-width:100%;border-radius:14px;margin-bottom:20px">
